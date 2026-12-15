@@ -1,0 +1,144 @@
+{
+  "data-catalog": {
+    "rulesets": {
+      "Town Catalog review": [
+        29629620,
+        "2026-12-15T22:10:22.375000+00:00"
+      ],
+      "Town branch integrity": [
+        29629610,
+        "2026-12-15T22:10:04.090000+00:00"
+      ]
+    }
+  },
+  "design-system": {
+    "app_id": 6239623,
+    "controller": "ce8f58428f84ce138ddd104edd72b392b277fddb",
+    "rulesets": {
+      "Town branch integrity": [
+        29628390,
+        "2026-12-15T22:00:42.238000+00:00"
+      ],
+      "Town release controller": [
+        29628089,
+        "2026-12-15T22:26:05.584000+00:00"
+      ],
+      "Town release route": [
+        29628393,
+        "2026-12-15T22:00:44.054000+00:00"
+      ],
+      "Town verify production": [
+        29628396,
+        "2026-12-15T22:00:46.934000+00:00"
+      ],
+      "Town verify staging": [
+        29628395,
+        "2026-12-15T22:00:45.438000+00:00"
+      ]
+    }
+  },
+  "lex": {
+    "app_id": 6239870,
+    "controller": "d78189fd37ee72e4d6b66eed276d805d2b9b197f",
+    "rulesets": {
+      "Town branch integrity": [
+        29630248,
+        "2026-12-15T22:16:00.717000+00:00"
+      ],
+      "Town release controller": [
+        29629587,
+        "2026-12-15T22:26:15.643000+00:00"
+      ],
+      "Town release route": [
+        29630252,
+        "2026-12-15T22:16:02.549000+00:00"
+      ],
+      "Town verify production": [
+        29630265,
+        "2026-12-15T22:16:05.527000+00:00"
+      ],
+      "Town verify staging": [
+        29630260,
+        "2026-12-15T22:16:04.046000+00:00"
+      ]
+    }
+  },
+  "macmillan": {
+    "app_id": 6239887,
+    "controller": "4ae812535c58cea65802ec82c7bbbede1325a8a2",
+    "rulesets": {
+      "Town branch integrity": [
+        29630625,
+        "2026-12-15T22:19:03.344000+00:00"
+      ],
+      "Town release controller": [
+        29629632,
+        "2026-12-15T22:25:55.459000+00:00"
+      ],
+      "Town release route": [
+        29630628,
+        "2026-12-15T22:19:05.184000+00:00"
+      ],
+      "Town verify production": [
+        29630637,
+        "2026-12-15T22:19:08.150000+00:00"
+      ],
+      "Town verify staging": [
+        29630633,
+        "2026-12-15T22:19:06.629000+00:00"
+      ]
+    }
+  },
+  "pierkeeper": {
+    "app_id": 6239879,
+    "controller": "c38edc5ae1a62593709fef313df4340e8a5abbd3",
+    "rulesets": {
+      "Town branch integrity": [
+        29630380,
+        "2026-12-15T22:17:03.614000+00:00"
+      ],
+      "Town release controller": [
+        29629594,
+        "2026-12-15T22:26:25.713000+00:00"
+      ],
+      "Town release route": [
+        29630385,
+        "2026-12-15T22:17:05.452000+00:00"
+      ],
+      "Town verify production": [
+        29630395,
+        "2026-12-15T22:17:08.219000+00:00"
+      ],
+      "Town verify staging": [
+        29630391,
+        "2026-12-15T22:17:06.835000+00:00"
+      ]
+    }
+  },
+  "tools": {
+    "app_id": 6239884,
+    "controller": "b4691199a120f915ee143ab0623157e1c9058aca",
+    "rulesets": {
+      "Town branch integrity": [
+        29630543,
+        "2026-12-15T22:18:24.302000+00:00"
+      ],
+      "Town release controller": [
+        29629614,
+        "2026-12-15T22:26:35.437000+00:00"
+      ],
+      "Town release route": [
+        29630553,
+        "2026-12-15T22:18:26.223000+00:00"
+      ],
+      "Town verify production": [
+        29630560,
+        "2026-12-15T22:18:28.958000+00:00"
+      ],
+      "Town verify staging": [
+        29630556,
+        "2026-12-15T22:18:27.698000+00:00"
+      ]
+    }
+  }
+}

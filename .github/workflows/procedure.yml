@@ -23,6 +23,10 @@ jobs:
           grep -Fxq '## Verification and recovery' CI-CD-standard.md
           grep -Fq 'https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md' AGENTS.md
           git show --check --oneline "$GITHUB_SHA"
+          python3 -B -m unittest discover -s release
+          bash -n release/request.sh
+          bash release/request_test.sh
+          bash -n release/test-direct.sh
       - name: Publish and verify staging
         run: |
           test "$(git ls-remote origin refs/heads/development | cut -f1)" = "$GITHUB_SHA"

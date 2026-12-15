@@ -16,3 +16,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/audit.sh
+      - name: Check release branch protections and controller revisions
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B release/policy.py --public

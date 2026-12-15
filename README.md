@@ -13,4 +13,6 @@ revision=$(gh api "repos/$repo/commits/production" --jq .sha) &&
 
 This documentation repository starts at Alpha. It serves the procedure directly from GitHub. Push updates to `development`. Automation checks the files and advances the same commit through `staging` and `production`. Obtain human approval for policy or level changes first.
 
-The [agent instruction audit](../../actions/workflows/audit.yml) reads the root instructions on all three branches of each public Town repository daily and on demand. It flags missing references. It cannot tell whether a person or agent read the procedure.
+The [release branch rules](release/README.md) protect the six project repositories. Development accepts normal pushes. Each project restricts writes to staging and production, and checks each promoted revision. The rules preserve the separate Alpha, Beta and GA paths in the standard.
+
+The [daily audit](https://github.com/Town-of-Provincetown/.github/actions/workflows/audit.yml) checks root instructions on all three branches, compares each project’s rules with the shared definitions, and verifies the controller code and permitted branch. It also runs on demand. It can flag missing references and configuration changes. It cannot tell whether a person or agent read the procedure.

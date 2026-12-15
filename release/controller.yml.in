@@ -1,0 +1,41 @@
+name: Town release controller
+run-name: Verify ${{ inputs.target }} for run ${{ inputs.parent }}
+on:
+  workflow_dispatch:
+    inputs:
+      target: {required: true, type: string}
+      parent: {required: true, type: string}
+      candidate: {required: true, type: string}
+      revision: {required: true, type: string}
+      base: {required: true, type: string}
+permissions:
+  actions: read
+  checks: write
+  contents: read
+  deployments: read
+jobs:
+  advance:
+    if: github.ref == 'refs/heads/town-promotion'
+    environment: town-promotion
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check the request before issuing a token
+        run: python3 controller.py validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: APP_ID_HERE
+          private-key: ${{ secrets.TOWN_PROMOTION_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - name: Verify and advance the checked revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 controller.py advance
