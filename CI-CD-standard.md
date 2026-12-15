@@ -10,6 +10,23 @@ Approved December 15, 2026. The [production copy](https://github.com/Town-of-Pro
 
 Each repository keeps `development` for integrated work, `staging` for the next candidate and `production` for the version people use. Each branch corresponds to its own environment. Application releases move **development → staging → production**. Keep credentials separate by environment. Follow the procedure even when GitHub allows a direct push.
 
+## New repositories
+
+When you create or discover a Town repository, mention it to the maintainer. At the start of each Town task, compare the active repositories you can see with the [release inventory](https://github.com/Town-of-Provincetown/.github/blob/production/release/repositories.json). The shared `.github` repository is tracked separately.
+
+```sh
+org=Town-of-Provincetown
+enrolled=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+  "repos/$org/.github/contents/release/repositories.json?ref=production") &&
+  gh api --paginate "orgs/$org/repos?type=all&per_page=100" |
+  jq -r --argjson enrolled "$enrolled" '.[] | select(.archived == false and .name != ".github")
+    | select(.name as $name | $enrolled | has($name) | not) | [.visibility, .html_url] | @tsv'
+```
+
+For each unlisted public project, give its name and GitHub link in your update, mention that CI/CD setup is pending and check [Bigboard](https://town-of-provincetown.github.io/tools/bigboard/) after its next refresh. Report a missing entry if it still does not appear. Bigboard discovers public repositories even before their release branches exist. A listing alone does not confirm release protection.
+
+Keep private repository details in authorized private conversations. Leave onboarding manual. Discovery alone does not authorize adding files, changing settings, creating branches or installing apps. Continue unrelated work.
+
 ## Release levels
 
 New repositories begin at Level 1. Classify an existing repository explicitly before adoption. Record the level and rationale in its README. Use the highest applicable level for changes shared across components.
