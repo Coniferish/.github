@@ -44,6 +44,8 @@ When changing `request.sh`, ship the helper and its test through each publisherâ
 
 Inspect the parent job and linked controller together. If the controller was queued when the parent stopped, the request is stale and must fail. Compare the branch tips, live publication and hold before restarting from development. A delayed status read never permits a second dispatch or a second branch write.
 
+For a Pages rollout, verify the site revision and the publication marker together. Different servers may show different revisions briefly. If a Pages artifact is missing or duplicated, start a fresh build from the checked development revision after confirming the production state. Rerunning the failed upload within the same run can leave multiple artifacts with the same name.
+
 ## Recovery
 
 Follow the repository runbook and preserve the production hold. Pages can restore the prior verified archive before the production branch changes. For PierKeeper and MacMillan, an eligible recovery commit must descend directly from the failed release. The controller checks its tree against the prior source recorded during promotion. PierKeeper also requires rollback mode. Never overwrite newer work. After recovery, review the incident, verify the live revision and remove only the matching hold using a lease. Reconcile recovered commits before the next push.

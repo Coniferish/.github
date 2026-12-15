@@ -93,10 +93,21 @@ class Rules(unittest.TestCase):
         self.assertFalse(policy.matches(dict(expected, enforcement="disabled"), expected))
 
     @patch.dict("os.environ", GITHUB_RUN_ID="12")
-    def test_stale_site_and_replayed_marker_rejected(self):
-        for responses in (["wrong"], ["head", "1-1-production"]):
-            with patch.object(controller, "site", side_effect=responses), self.assertRaises(SystemExit):
+    @patch("controller.time.sleep")
+    def test_stale_site_and_replayed_marker_rejected(self, delay):
+        for readings in (["wrong", "8-1-production"], ["head", "1-1-production"]):
+            with patch.object(controller, "site", side_effect=readings * 12), self.assertRaises(SystemExit):
                 controller.verify_site("design-system", "production", "head", {"id": 8, "run_attempt": 1})
+        self.assertEqual(delay.call_count, 22)
+
+    @patch.dict("os.environ", GITHUB_RUN_ID="12")
+    @patch("controller.time.sleep")
+    def test_pages_propagation_requires_both_current_readings(self, delay):
+        readings = ["stale", "8-1-staging", "head", "8-1-development", "head", "8-1-staging"]
+        with patch.object(controller, "site", side_effect=readings) as calls:
+            controller.verify_site("macmillan", "staging", "head", {"id": 8, "run_attempt": 1})
+        self.assertEqual(delay.call_count, 2)
+        self.assertEqual(len({call.args[0] for call in calls.call_args_list}), 6)
 
     def test_tool_paths_are_scoped(self):
         tree = dict.fromkeys(["bid-manager", "bigboard", "lex-lean"], "new")

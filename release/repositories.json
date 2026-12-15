@@ -13,7 +13,7 @@
   },
   "design-system": {
     "app_id": 6239623,
-    "controller": "ce8f58428f84ce138ddd104edd72b392b277fddb",
+    "controller": "de9a58e1ca6af8cd133bae7e7b93266ae7aa205a",
     "rulesets": {
       "Town branch integrity": [
         29628390,
@@ -21,7 +21,7 @@
       ],
       "Town release controller": [
         29628089,
-        "2026-12-15T22:26:05.584000+00:00"
+        "2026-12-15T22:35:24.032000+00:00"
       ],
       "Town release route": [
         29628393,
@@ -39,7 +39,7 @@
   },
   "lex": {
     "app_id": 6239870,
-    "controller": "d78189fd37ee72e4d6b66eed276d805d2b9b197f",
+    "controller": "31577091862ae6d98290b1501ee8555b9b3f3e57",
     "rulesets": {
       "Town branch integrity": [
         29630248,
@@ -47,7 +47,7 @@
       ],
       "Town release controller": [
         29629587,
-        "2026-12-15T22:26:15.643000+00:00"
+        "2026-12-15T22:36:30.503000+00:00"
       ],
       "Town release route": [
         29630252,
@@ -65,7 +65,7 @@
   },
   "macmillan": {
     "app_id": 6239887,
-    "controller": "4ae812535c58cea65802ec82c7bbbede1325a8a2",
+    "controller": "9c08b7511ee3c016a7e498547a551dbbe396c127",
     "rulesets": {
       "Town branch integrity": [
         29630625,
@@ -73,7 +73,7 @@
       ],
       "Town release controller": [
         29629632,
-        "2026-12-15T22:25:55.459000+00:00"
+        "2026-12-15T22:34:53.831000+00:00"
       ],
       "Town release route": [
         29630628,
@@ -91,7 +91,7 @@
   },
   "pierkeeper": {
     "app_id": 6239879,
-    "controller": "c38edc5ae1a62593709fef313df4340e8a5abbd3",
+    "controller": "252c056900fbecb92938cf8e7af14814ad56fae4",
     "rulesets": {
       "Town branch integrity": [
         29630380,
@@ -99,7 +99,7 @@
       ],
       "Town release controller": [
         29629594,
-        "2026-12-15T22:26:25.713000+00:00"
+        "2026-12-15T22:35:44.896000+00:00"
       ],
       "Town release route": [
         29630385,
@@ -117,7 +117,7 @@
   },
   "tools": {
     "app_id": 6239884,
-    "controller": "b4691199a120f915ee143ab0623157e1c9058aca",
+    "controller": "39eff230a9b2fb0366e9c4e46a435b3d7f32d3eb",
     "rulesets": {
       "Town branch integrity": [
         29630543,
@@ -125,7 +125,7 @@
       ],
       "Town release controller": [
         29629614,
-        "2026-12-15T22:26:35.437000+00:00"
+        "2026-12-15T22:35:34.338000+00:00"
       ],
       "Town release route": [
         29630553,
