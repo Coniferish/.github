@@ -1,0 +1,37 @@
+name: Publish CI/CD procedure
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: procedure
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify development
+        run: |
+          test "$(git ls-remote origin refs/heads/development | cut -f1)" = "$GITHUB_SHA"
+          grep -Fxq '# Town of Provincetown CI/CD standard' CI-CD-standard.md
+          grep -Fxq '## Verification and recovery' CI-CD-standard.md
+          grep -Fq 'https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md' AGENTS.md
+          git show --check --oneline "$GITHUB_SHA"
+      - name: Publish and verify staging
+        run: |
+          test "$(git ls-remote origin refs/heads/development | cut -f1)" = "$GITHUB_SHA"
+          git push origin "$GITHUB_SHA:refs/heads/staging"
+          test "$(git ls-remote origin refs/heads/staging | cut -f1)" = "$GITHUB_SHA"
+      - name: Publish and verify production
+        run: |
+          for branch in development staging; do
+            test "$(git ls-remote origin refs/heads/$branch | cut -f1)" = "$GITHUB_SHA"
+          done
+          git push origin "$GITHUB_SHA:refs/heads/production"
+          test "$(git ls-remote origin refs/heads/production | cut -f1)" = "$GITHUB_SHA"

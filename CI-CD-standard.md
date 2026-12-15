@@ -1,0 +1,67 @@
+# Town of Provincetown CI/CD standard
+
+Approved December 15, 2026. The [production copy](https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md) is the Town's release procedure. Keep repository-specific commands in each project's runbook.
+
+## Before making a change
+
+1. Read this procedure and the repository's root `AGENTS.md`, README and release runbook. Identify every affected component, its approved level and the path to release. Record the procedure revision and intended route in the work record.
+2. Fetch the current branches. Check for unpromoted work, pending releases, failed checks and production holds. Use an isolated checkout. Resolve conflicting or missing instructions with the maintainer before releasing.
+3. Recheck the current procedure, candidate and target revisions before a push or merge. Report the actual revisions, checks and deployment results at handoff. A skipped job provides no release evidence.
+
+Each repository keeps `development` for integrated work, `staging` for the next candidate and `production` for the version people use. Each branch corresponds to its own environment. Application releases move **development → staging → production**. Keep credentials separate by environment. Follow the procedure even when GitHub allows a direct push.
+
+## Release levels
+
+New repositories begin at Level 1. Classify an existing repository explicitly before adoption. Record the level and rationale in its README. Use the highest applicable level for changes shared across components.
+
+| Level | When it applies | Development | Staging | Production |
+| --- | --- | --- | --- | --- |
+| 1 · Alpha | Experimental work with negligible impact if unavailable | Build on push, then deploy and verify | Automatically deploy and verify the same build | Automatically deploy and verify after staging succeeds |
+| 2 · Beta | Public users could be inconvenienced, but Town operations can continue | Build and run fast checks | Promotion PR, unit tests, deployment and live smoke test of the main task | Agents may merge the checked promotion PR. Deploy automatically on merge |
+| 3 · GA | People depend on it for consequential work, records or operations | Build and run fast checks | Promotion PR, full applicable suite, deployment and critical journeys end to end | Require human approval of the verified candidate before deployment, subject to the Catalog exception below |
+
+Move to Beta when public use starts and GA before people rely on the service, including staff-only systems. A human must approve every level change. Agents may propose a change and give reasons. The current level governs until approval takes effect. A classification decision is separate from approval of a particular release and never delays eligible recovery.
+
+### Approved scope
+
+| Repository or tool | Level | Release scope and reason |
+| --- | --- | --- |
+| PierKeeper | Alpha | Pre-release harbor management application |
+| Lex | Alpha | Experimental reader and editorial server |
+| Design System | Alpha | Experimental design reference with synthetic examples |
+| MacMillan | Alpha | Experimental digital twin and telemetry relay |
+| Data Catalog | GA | Operational datasets used by consequential applications |
+| Tools · Bid Manager | Alpha | Experimental bid workflow in `bid-manager/` |
+| Tools · Lex Lean | Alpha | Experimental reader in `lex-lean/` |
+| Tools · Bigboard | Alpha | Read-only dashboard in `bigboard/`. Work remains available in GitHub |
+| Tools · Harbormaster Forecast | Beta | Public forecast in `harbormaster-forecast/` and its `wind-and-tide/` redirect |
+| Tools · Water Level | GA | Operational readings in `water-level/` |
+| .github | Alpha | Shared procedure and automated documentation checks |
+
+## Promotion
+
+**Alpha.** Push completed changes to `development` only. Automation verifies each environment before advancing. No promotion PR or manual deployment is needed. Stop on failure, a stale candidate or a divergent target. Run advisory tests separately. Build once and reuse the artifact. Where environment settings must be compiled in, rebuild the same verified commit in each environment. For [PierKeeper](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/git-and-release.md), check the exact deployment, application, database and PostGIS. Keep demo administrator access confined to development.
+
+**Beta and GA.** Keep direct pushes out of staging and production. Require passing checks on scoped promotion PRs. Agents can open and merge staging PRs once pre-deployment checks pass. Fast checks include lint, applicable type checks and focused regressions. Run live staging tests after deployment and block production on failure. Promote the tested artifact or rebuild the same source with locked dependencies. Code changes invalidate prior verification.
+
+**GA.** Include integration and migration checks where applicable. For persisted data, verify a recovery plan first. Give the approver the candidate revision, staging results and recovery steps. Approval covers only that candidate.
+
+**Data Catalog exception.** The owner waived the routine GA production reviewer requirement for this repository. Follow the [Catalog contribution and review procedure](https://github.com/Town-of-Provincetown/data-catalog/blob/production/AGENTS.md) for scoped PRs based on production. Pass all five Catalog checks before merging. Verify Pages separately. Decisions on authority, rights, access and release policy still require a human. A merge does not authorize a dataset release or tag.
+
+**Tools.** Classify each tool separately. Promote only the approved paths. Preserve the portal and all other tools at their approved versions. Use the [Tools release commands](https://github.com/Town-of-Provincetown/tools/blob/production/README.md) for separate Beta and GA staging and production PRs. An operator opens the PRs. Actions may neither open nor approve them. Water Level requires human review in `water-level-production` for the tested staging revision and PR. A changed source, target or head requires fresh checks and review. Cancel stale runs.
+
+Use the Tools maintenance PR procedure only for release infrastructure and release instructions. Start from current production, keep application files out, pass the scope, recovery and review checks, and wait for pending releases to finish. Never use maintenance to publish a tool.
+
+## Verification and recovery
+
+Verify the live revision and response after every deployment. Smoke-test a key user task in production for Beta and GA. Record the result and revision for each environment. Mark a release verified only after these checks pass.
+
+On production failure, record the failure, pause further releases and alert the maintainer. Verify the prior release in place if still serving. Otherwise automatically restore the previous release at **every level**, including GA, without waiting for approval only if all three conditions hold.
+
+1. The prior release has a recorded passing verification.
+2. It can safely use the current schema, data, persisted files, telemetry formats, dataset pointers and checksums. A stateless site may use its verified archive.
+3. Immediately before replacement, confirm that the failed release is still current. Never overwrite a newer deployment.
+
+If a condition is unknown or false, stop automatic recovery and escalate. Never automatically reverse migrations or restore database backups. Repeat production checks after recovery and record the restored revision and result. Escalate a failed recovery. Keep the failed run marked failed. Review the incident, reconcile recovery commits and verify production before clearing a hold. For GA, document and rehearse recovery before launch, including incompatible database changes.
+
+See the recovery procedures for [Tools](https://github.com/Town-of-Provincetown/tools/blob/production/ROLLBACK.md), [MacMillan](https://github.com/Town-of-Provincetown/macmillan/blob/production/ROLLBACK.md), [PierKeeper](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/rollback.md) and [Design System](https://github.com/Town-of-Provincetown/design-system/blob/production/scripts/pages.sh).
