@@ -20,7 +20,7 @@ The [repository list](repositories.json) covers the six project repositories. Th
 
 The controller uses the repository’s existing dispatchable workflow filename on its isolated branch. Its run name identifies the parent release. The check’s `external_id` records the parent run ID and previous target commit, separated by `:`. GitHub may replace the check’s details link. The deployment workflow stays on the usual branches. Never copy the controller workflow into development.
 
-Tools keeps its maintenance and scoped Beta and GA pull requests. Check each tool’s classification. Only the three Alpha directories may advance together. Data Catalog uses pull requests and five required checks with no app exception. No new Code Owner or human review requirement applies to routine Catalog changes.
+Tools keeps its maintenance and scoped Beta and GA pull requests. Check each tool’s classification. Only the four Alpha directories may advance together. Data Catalog uses pull requests and five required checks with no app exception. No new Code Owner or human review requirement applies to routine Catalog changes.
 
 ## Maintenance and verification
 

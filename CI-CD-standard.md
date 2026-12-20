@@ -51,6 +51,7 @@ Move to Beta when public use starts and GA before people rely on the service, in
 | Tools · Bid Manager | Alpha | Experimental bid workflow in `bid-manager/` |
 | Tools · Lex Lean | Alpha | Experimental reader in `lex-lean/` |
 | Tools · Bigboard | Alpha | Read-only dashboard in `bigboard/`. Work remains available in GitHub |
+| Tools · Public Code | Alpha | Static pilot directory in `public-code/`. The linked services remain independently available |
 | Tools · Harbormaster Forecast | Beta | Public forecast in `harbormaster-forecast/` and its `wind-and-tide/` redirect |
 | Tools · Water Level | GA | Operational readings in `water-level/` |
 | .github | Alpha | Shared procedure and automated documentation checks |
