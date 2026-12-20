@@ -117,7 +117,7 @@
   },
   "tools": {
     "app_id": 6239884,
-    "controller": "39eff230a9b2fb0366e9c4e46a435b3d7f32d3eb",
+    "controller": "0c4b2cf49a8d5485e03e82d0d54abd981e91d168",
     "rulesets": {
       "Town branch integrity": [
         29630543,
@@ -125,7 +125,7 @@
       ],
       "Town release controller": [
         29629614,
-        "2026-12-15T22:35:34.338000+00:00"
+        "2026-12-20T18:38:41.084000+00:00"
       ],
       "Town release route": [
         29630553,

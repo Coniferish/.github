@@ -109,6 +109,25 @@ class Rules(unittest.TestCase):
         self.assertEqual(delay.call_count, 2)
         self.assertEqual(len({call.args[0] for call in calls.call_args_list}), 6)
 
+    def test_installed_tools_controller_checks_public_code(self):
+        import types
+        installed = types.ModuleType("installed")
+        exec(policy.controller_files("tools")["controller.py"], installed.__dict__)
+        base = dict.fromkeys(["bid-manager", "bigboard", "lex-lean"], "old")
+        source = dict(base, **{"public-code": "site"})
+        with patch.object(installed, "tip", side_effect=lambda ref: "stage" if ref == "staging" else "change"), \
+             patch.object(installed, "api", return_value={"parents": [{"sha": "base"}]}), \
+             patch.object(installed, "verified_base", return_value="base"), \
+             patch.object(installed, "entries") as entries:
+            entries.side_effect = [base.copy(), source, source]
+            installed.verify_tools("staging", "1", "dev", "base", "change")
+            entries.side_effect = [base.copy(), source, dict(source, portal="changed")]
+            with self.assertRaisesRegex(SystemExit, "Unexpected paths"):
+                installed.verify_tools("staging", "1", "dev", "base", "change")
+            entries.side_effect = [base.copy(), source, dict(source, **{"public-code": "other"})]
+            with self.assertRaisesRegex(SystemExit, "Staging differs for public-code"):
+                installed.verify_tools("production", "1", "dev", "base", "change")
+
     def test_tool_paths_are_scoped(self):
         tree = dict.fromkeys(["bid-manager", "bigboard", "lex-lean"], "new")
         with patch.object(controller, "tip", return_value="change"), \

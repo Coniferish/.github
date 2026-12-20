@@ -40,9 +40,17 @@ def controller_rule():
 def controller_files(repo):
     workflow = "alpha-build.yml" if repo == "macmillan" else "alpha.yml"
     template = (ROOT / "controller.yml.in").read_text()
+    code = (ROOT / "controller.py").read_text()
+    # Only Tools needs a controller upgrade for the new Alpha directory.
+    # Keep the other locked controllers byte-identical until their next upgrade.
+    if repo == "tools":
+        original = '("bid-manager", "lex-lean", "bigboard")'
+        if code.count(original) != 1:
+            raise SystemExit("Review the Tools promotion paths")
+        code = code.replace(original, '("bid-manager", "lex-lean", "bigboard", "public-code")')
     return {
         ".github/workflows/" + workflow: template.replace("APP_ID_HERE", str(CONFIG[repo]["app_id"])),
-        "controller.py": (ROOT / "controller.py").read_text(),
+        "controller.py": code,
     }
 
 
