@@ -1,6 +1,6 @@
 # Town of Provincetown CI/CD standard
 
-Approved December 15, 2026. The [production copy](https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md) is the Town's release procedure. Keep repository-specific commands in each project's runbook.
+Updated December 20, 2026. The [production copy](https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md) is the Town's release procedure. Keep repository-specific commands in each project's runbook.
 
 ## Before making a change
 
@@ -58,7 +58,7 @@ Move to Beta when public use starts and GA before people rely on the service, in
 
 ## Promotion
 
-**Alpha.** Push completed changes to `development` only. Automation verifies each environment before advancing. No promotion PR or manual deployment is needed. Stop on failure, a stale candidate or a divergent target. Run advisory tests separately. Build once and reuse the artifact. Where environment settings must be compiled in, rebuild the same verified commit in each environment. For [PierKeeper](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/git-and-release.md), check the exact deployment, application, database and PostGIS. Keep demo administrator access confined to development.
+**Alpha.** Push completed changes to `development` only. Automation verifies each environment before advancing. No promotion PR or manual deployment is needed. On failure, follow Verification and recovery. Stop on a stale candidate or divergent target. Run advisory tests separately. Build once and reuse the artifact. Where environment settings must be compiled in, rebuild the same verified commit in each environment. For [PierKeeper](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/git-and-release.md), check the exact deployment, application, database and PostGIS. Keep demo administrator access confined to development.
 
 **Beta and GA.** Keep direct pushes out of staging and production. Require passing checks on scoped promotion PRs. Agents can open and merge staging PRs once pre-deployment checks pass. Fast checks include lint, applicable type checks and focused regressions. Run live staging tests after deployment and block production on failure. Promote the tested artifact or rebuild the same source with locked dependencies. Code changes invalidate prior verification.
 
@@ -72,14 +72,14 @@ Use the Tools maintenance PR procedure only for release infrastructure and relea
 
 ## Verification and recovery
 
-Verify the live revision and response after every deployment. Smoke-test a key user task in production for Beta and GA. Record the result and revision for each environment. Mark a release verified only after these checks pass.
+Verify the live revision and response after deployment. For Beta and GA, smoke-test a key production task. Record each environment’s result and revision. Allow bounded retries for delayed jobs and inconsistent cache responses. A timeout alone does not prove the software failed.
 
-On production failure, record the failure, pause further releases and alert the maintainer. Verify the prior release in place if still serving. Otherwise automatically restore the previous release at **every level**, including GA, without waiting for approval only if all three conditions hold.
+If production is interrupted, pause competing releases, notify the maintainer and check what is live. **Forward recovery is allowed in every Town repository at every level, including GA.** Resolve the existing release under its hold, without a new approval for an unchanged, already authorized release.
 
-1. The prior release has a recorded passing verification.
-2. It can safely use the current schema, data, persisted files, telemetry formats, dataset pointers and checksums. A stateless site may use its verified archive.
-3. Immediately before replacement, confirm that the failed release is still current. Never overwrite a newer deployment.
+- **Intended release is healthy.** Confirm the exact candidate, artifact, deployment and target, including any data versions. Repeat the required live checks. If staging evidence, required approvals and branch protections still apply and nothing newer has intervened, finish any missing release records through the normal protected route. Do not rebuild, redeploy or roll back healthy software.
+- **Previous release is healthy.** Verify it in place. Record the unsuccessful promotion.
+- **Current release is unhealthy.** Restore the last verified release automatically only if it remains compatible with the current schema, data, files, telemetry and dataset pointers, and the failed deployment is still current immediately before replacement. Use the verified archive for a static site. Never automatically reverse migrations or restore databases. Repeat production checks after restoration.
 
-If a condition is unknown or false, stop automatic recovery and escalate. Never automatically reverse migrations or restore database backups. Repeat production checks after recovery and record the restored revision and result. Escalate a failed recovery. Keep the failed run marked failed. Review the incident, reconcile recovery commits and verify production before clearing a hold. For GA, document and rehearse recovery before launch, including incompatible database changes.
+If evidence is missing or conflicting, a newer deployment exists, or recovery fails, keep the hold and escalate. Never overwrite newer work. Preserve the failed run, record the resolution and reconcile any recovery commits. Clear only the matching hold once live production and the release records agree. For GA, rehearse recovery before launch, including incompatible database changes.
 
 See the recovery procedures for [Tools](https://github.com/Town-of-Provincetown/tools/blob/production/ROLLBACK.md), [MacMillan](https://github.com/Town-of-Provincetown/macmillan/blob/production/ROLLBACK.md), [PierKeeper](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/rollback.md) and [Design System](https://github.com/Town-of-Provincetown/design-system/blob/production/scripts/pages.sh).
