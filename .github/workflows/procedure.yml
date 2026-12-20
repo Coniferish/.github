@@ -30,12 +30,12 @@ jobs:
       - name: Publish and verify staging
         run: |
           test "$(git ls-remote origin refs/heads/development | cut -f1)" = "$GITHUB_SHA"
-          git push origin "$GITHUB_SHA:refs/heads/staging"
+          git push origin "$GITHUB_SHA:refs/heads/staging" || echo "Checking the staging tip after a push error"
           test "$(git ls-remote origin refs/heads/staging | cut -f1)" = "$GITHUB_SHA"
       - name: Publish and verify production
         run: |
           for branch in development staging; do
             test "$(git ls-remote origin refs/heads/$branch | cut -f1)" = "$GITHUB_SHA"
           done
-          git push origin "$GITHUB_SHA:refs/heads/production"
+          git push origin "$GITHUB_SHA:refs/heads/production" || echo "Checking the production tip after a push error"
           test "$(git ls-remote origin refs/heads/production | cut -f1)" = "$GITHUB_SHA"
