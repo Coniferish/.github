@@ -6,10 +6,17 @@ import policy
 
 class Rules(unittest.TestCase):
     def test_release_inventory(self):
-        self.assertEqual(set(policy.CONFIG), set(controller.WORKFLOWS) | {policy.CATALOG})
-        self.assertEqual(len({v["app_id"] for v in policy.CONFIG.values() if "app_id" in v}), 5)
+        self.assertEqual(set(policy.CONFIG), set(controller.WORKFLOWS) | {policy.CATALOG, "woodblock"})
+        self.assertEqual(len({v["app_id"] for v in policy.CONFIG.values() if "app_id" in v}), 6)
         for repo in policy.CONFIG:
             self.assertEqual(set(policy.CONFIG[repo]["rulesets"]), {r["name"] for r in policy.policy(repo)})
+
+    def test_woodblock_controller(self):
+        code = policy.controller_files("woodblock")["controller.py"]
+        self.assertIn('"woodblock": "alpha.yml"', code)
+        self.assertIn('if repo in ("woodblock", "macmillan"):', code)
+        self.assertNotIn('"design-system"', code)
+        compile(code, "controller.py", "exec")
 
     def test_environment_and_controller_file_drift(self):
         repo = "tools"

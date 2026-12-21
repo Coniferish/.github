@@ -4,7 +4,7 @@ from policy import ORG, CONTROL, api, controller_rule, existing, matches
 
 
 def prepare(repo):
-    if repo not in ("design-system", "macmillan", "pierkeeper", "lex", "tools"):
+    if repo not in ("design-system", "macmillan", "pierkeeper", "lex", "tools", "woodblock"):
         raise SystemExit("Only Alpha publishers need this environment")
     name = "town-promotion"
     environments = api(repo, "environments?per_page=100")["environments"]

@@ -41,6 +41,12 @@ def controller_files(repo):
     workflow = "alpha-build.yml" if repo == "macmillan" else "alpha.yml"
     template = (ROOT / "controller.yml.in").read_text()
     code = (ROOT / "controller.py").read_text()
+    # Woodblock follows the Design System static Pages protocol. Specialize
+    # the locked copy without modifying any existing project's controller.
+    if repo == "woodblock":
+        if code.count('"design-system"') != 2:
+            raise SystemExit("Review the static Pages controller")
+        code = code.replace('"design-system"', '"woodblock"')
     # Only Tools needs a controller upgrade for the new Alpha directory.
     # Keep the other locked controllers byte-identical until their next upgrade.
     if repo == "tools":

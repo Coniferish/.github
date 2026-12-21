@@ -4,12 +4,12 @@ Read the [release standard](../CI-CD-standard.md) first. GitHub Free enforces re
 
 | Scope | GitHub enforcement |
 | --- | --- |
-| All six projects | Block deletion and force pushes on development, staging and production. Ordinary development pushes remain open. |
-| Design System, Lex, MacMillan and PierKeeper | Only the repository’s release app can advance staging and production. Each branch requires its own successful GitHub Actions check. |
+| All seven projects | Block deletion and force pushes on development, staging and production. Ordinary development pushes remain open. |
+| Woodblock, Design System, Lex, MacMillan and PierKeeper | Only the repository’s release app can advance staging and production. Each branch requires its own successful GitHub Actions check. |
 | Tools | Require a PR and the corresponding branch check. The app can bypass the PR for scoped Alpha promotions only. It cannot bypass checks. |
 | Data Catalog | Require a PR, resolved discussions and the five Catalog checks for staging and production. Routine changes require zero approving reviews. |
 
-The [repository list](repositories.json) covers the six project repositories. This procedure repository publishes separately. Adding a new repository requires an explicit review of its release level and workflow, then a policy change.
+The [repository list](repositories.json) covers the seven project repositories. This procedure repository publishes separately. Adding a new repository requires an explicit review of its release level and workflow, then a policy change.
 
 ## How an Alpha release advances
 
