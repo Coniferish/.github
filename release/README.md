@@ -5,13 +5,17 @@ Read the [release standard](../CI-CD-standard.md) first. GitHub Free enforces re
 | Scope | GitHub enforcement |
 | --- | --- |
 | All seven projects | Block deletion and force pushes on development, staging and production. Ordinary development pushes remain open. |
-| Woodblock, Design System, Lex, MacMillan and PierKeeper | Only the repository’s release app can advance staging and production. Each branch requires its own successful GitHub Actions check. |
+| Controller-managed Alpha projects | Only the repository’s release app can advance staging and production. Each branch requires its own successful GitHub Actions check. |
 | Tools | Require a PR and the corresponding branch check. The app can bypass the PR for scoped Alpha promotions only. It cannot bypass checks. |
 | Data Catalog | Require a PR, resolved discussions and the five Catalog checks for staging and production. Routine changes require zero approving reviews. |
 
 The [repository list](repositories.json) covers the seven project repositories. This procedure repository publishes separately. Adding a new repository requires an explicit review of its release level and workflow, then a policy change.
 
-## How an Alpha release advances
+## Direct Alpha
+
+When `direct_alpha` is enabled in the inventory, production requires a pull request, resolved discussions and an up-to-date **Alpha production checks** result from GitHub Actions. There are no bypass actors on that rule. Branch integrity and the staging controller stay in place. The production publisher runs only on the merged revision. Confirm that publisher and its Pages environment before enabling the route. Apply one repository at a time and publish the resulting inventory. The separate Tools and Data Catalog protections do not change.
+
+## How a controller-managed Alpha release advances
 
 1. The project’s normal development push runs its build, deployment and health checks.
 2. At the point where it would advance staging or production, the job calls the copy of [request.sh](request.sh) in the project. It passes the run ID, candidate, exact target commit and current branch tip to GitHub Actions.

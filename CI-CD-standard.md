@@ -1,6 +1,6 @@
 # Town of Provincetown CI/CD standard
 
-Updated December 20, 2026. The [production copy](https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md) is the Town's release procedure. Keep repository-specific commands in each project's runbook.
+Updated December 21, 2026. The [production copy](https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md) is the Town's release procedure. Keep repository-specific commands in each project's runbook.
 
 ## Before making a change
 
@@ -8,7 +8,7 @@ Updated December 20, 2026. The [production copy](https://github.com/Town-of-Prov
 2. Fetch the current branches. Check for unpromoted work, pending releases, failed checks and production holds. Use an isolated checkout. Resolve conflicting or missing instructions with the maintainer before releasing.
 3. Recheck the current procedure, candidate and target revisions before a push or merge. Report the actual revisions, checks and deployment results at handoff. A skipped job provides no release evidence.
 
-Each repository keeps `development` for integrated work, `staging` for the next candidate and `production` for the version people use. Each branch corresponds to its own environment. Application releases move **development → staging → production**. Keep credentials separate by environment. Follow the procedure even when GitHub allows a direct push.
+Each repository keeps `development` for integrated work, `staging` for the next candidate and `production` for the version people use. Each branch corresponds to its own environment. The default release route is **development → staging → production**. Alpha projects may use the direct pull request route below. Keep credentials separate by environment. Follow the procedure even when GitHub allows a direct push.
 
 ## New repositories
 
@@ -33,7 +33,7 @@ New repositories begin at Level 1. Classify an existing repository explicitly be
 
 | Level | When it applies | Development | Staging | Production |
 | --- | --- | --- | --- | --- |
-| 1 · Alpha | Experimental work with negligible impact if unavailable | Build on push, then deploy and verify | Automatically deploy and verify the same build | Automatically deploy and verify after staging succeeds |
+| 1 · Alpha | Experimental work with negligible impact if unavailable | Test the proposed change | Optional on the direct route, otherwise deploy and verify | Merge a checked production PR and deploy once, or promote automatically after staging |
 | 2 · Beta | Public users could be inconvenienced, but Town operations can continue | Build and run fast checks | Promotion PR, unit tests, deployment and live smoke test of the main task | Agents may merge the checked promotion PR. Deploy automatically on merge |
 | 3 · GA | People depend on it for consequential work, records or operations | Build and run fast checks | Promotion PR, full applicable suite, deployment and critical journeys end to end | Require human approval of the verified candidate before deployment, subject to the Catalog exception below |
 
@@ -59,7 +59,11 @@ Move to Beta when public use starts and GA before people rely on the service, in
 
 ## Promotion
 
-**Alpha.** Push completed changes to `development` only. Automation verifies each environment before advancing. No promotion PR or manual deployment is needed. On failure, follow Verification and recovery. Stop on a stale candidate or divergent target. Run advisory tests separately. Build once and reuse the artifact. Where environment settings must be compiled in, rebuild the same verified commit in each environment. For [PierKeeper](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/git-and-release.md), check the exact deployment, application, database and PostGIS. Keep demo administrator access confined to development.
+**Direct Alpha.** A project classified entirely as Level 1 may merge a tested pull request directly into `production` once its repository has an audited direct route and production publisher. Start the change from production. Require the project’s GitHub Actions check on the up-to-date proposal and resolve review conversations. No extra approving review is required for a routine release. Keep force pushes, deletion and unreviewed direct writes blocked. Publish once on the production merge and check both the live revision and the application. Retain the previous verified artifact for recovery. A merge alone is insufficient evidence of deployment.
+
+WoodBlock and Design System are the first eligible sites. For their one-time migration, verify the production PR checks before replacing the controller-only production rule with the required PR and check. Switch Pages publishing to production and verify the first merged deployment. Leave staging locked. Development and staging remain available for testing without being required promotions. Existing projects keep their current release route until their workflow and rules migrate together. Never use a repository-wide Alpha shortcut on a mixed-level repository.
+
+**Other Alpha releases.** Push completed changes to `development` only. Automation verifies each environment before advancing. No promotion PR or manual deployment is needed. On failure, follow Verification and recovery. Stop on a stale candidate or divergent target. Run advisory tests separately. Build once and reuse the artifact. Where environment settings must be compiled in, rebuild the same verified commit in each environment. For [PierKeeper](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/git-and-release.md), check the exact deployment, application, database and PostGIS. Keep demo administrator access confined to development.
 
 **Beta and GA.** Keep direct pushes out of staging and production. Require passing checks on scoped promotion PRs. Agents can open and merge staging PRs once pre-deployment checks pass. Fast checks include lint, applicable type checks and focused regressions. Run live staging tests after deployment and block production on failure. Promote the tested artifact or rebuild the same source with locked dependencies. Code changes invalidate prior verification.
 

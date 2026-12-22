@@ -119,10 +119,19 @@ def policy(repo):
         # No exception for the app on integrity or required verification.
         bypass = [dict(actor_id=config["app_id"], actor_type="Integration", bypass_mode="always")]
         route = pull_request() if repo == "tools" else {"type": "update"}
-        rules.append(ruleset("Town release route", BRANCHES[1:], [route], bypass))
+        direct = config.get("direct_alpha", False)
+        if direct and repo not in ("woodblock", "design-system"):
+            raise ValueError("Review the release level and publisher before migration")
+        rules.append(ruleset("Town release route", ["staging"] if direct else BRANCHES[1:], [route], bypass))
         for stage in BRANCHES[1:]:
             name = ("Tools" if repo == "tools" else "Town") + " verified " + stage
-            rules.append(ruleset("Town verify " + stage, [stage], [checks([name])]))
+            if direct and stage == "production":
+                required = checks(["Alpha production checks"])
+                required["parameters"]["strict_required_status_checks_policy"] = True
+                rules.append(ruleset("Town verify production", [stage], [pull_request(), required]))
+            else:
+                rules.append(ruleset("Town verify " + stage, [stage], [checks([name])]))
+
     return rules
 
 
@@ -153,7 +162,11 @@ def sync(repo, apply=False, public=False):
     versions = {}
     if repo != CATALOG and not check_controller(repo, public):
         return False
-    for expected in policy(repo):
+    definitions = policy(repo)
+    if CONFIG[repo].get("direct_alpha"):
+        # Install the PR gate before narrowing the controller-only rule.
+        definitions.insert(0, definitions.pop())
+    for expected in definitions:
         name = expected["name"]
         identity = current.get(name)
         path = f"rulesets/{identity}" if identity else "rulesets"
@@ -166,6 +179,7 @@ def sync(repo, apply=False, public=False):
             versions[name] = [actual["id"], updated.astimezone(timezone.utc).isoformat()]
             print(f"OK {repo} {name}")
         else:
+            if apply: raise SystemExit("Stop on an unconfirmed ruleset update")
             ok = False
             print(f"::error::{repo} {name} missing or changed")
             print({k: actual.get(k) for k in expected})

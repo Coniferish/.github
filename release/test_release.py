@@ -88,9 +88,28 @@ class Rules(unittest.TestCase):
                 for rule, target in ((staging, "staging"), (production, "production")):
                     self.assertEqual(rule["bypass_actors"], [])
                     self.assertEqual(rule["conditions"]["ref_name"]["include"], ["refs/heads/" + target])
+                    if policy.CONFIG[name].get("direct_alpha") and target == "production":
+                        self.assert_direct(name)
+                        continue
                     check, = rule["rules"][0]["parameters"]["required_status_checks"]
                     self.assertTrue(check["context"].endswith(" verified " + target))
                     self.assertEqual(check["integration_id"], 15368)
+
+    def assert_direct(self, repo):
+        route, staging, prod = policy.policy(repo)[-3:]
+        self.assertEqual(route["conditions"]["ref_name"]["include"], ["refs/heads/staging"])
+        self.assertEqual(prod["bypass_actors"], [])
+        self.assertEqual(prod["rules"][0], policy.pull_request())
+        check = prod["rules"][1]["parameters"]
+        self.assertTrue(check["strict_required_status_checks_policy"])
+        self.assertEqual(check["required_status_checks"], [{"context":"Alpha production checks","integration_id":policy.ACTIONS}])
+
+    def test_direct_alpha(self):
+        for repo in ("woodblock", "design-system"):
+            with patch.dict(policy.CONFIG[repo], direct_alpha=True):
+                self.assert_direct(repo)
+        with patch.dict(policy.CONFIG["tools"], direct_alpha=True), self.assertRaises(ValueError):
+            policy.policy("tools")
 
     def test_bypass_change_detected(self):
         expected = policy.controller_rule()
