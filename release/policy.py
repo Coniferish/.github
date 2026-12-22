@@ -108,6 +108,25 @@ def checks(names):
         "required_status_checks": [{"context": name, "integration_id": ACTIONS} for name in names]}}
 
 
+def direct_rules():
+    required = checks(["Alpha production checks"])
+    required["parameters"]["strict_required_status_checks_policy"] = True
+    return [pull_request(), required]
+
+
+def procedure_ok(public=False):
+    # The procedure is itself served from production. Audit its independently
+    # managed gate alongside the seven application repositories.
+    actual = api(".github", "rulesets/30175146")
+    expected = ruleset("Town procedure production", ["production"], integrity() + direct_rules())
+    stamp = datetime.fromisoformat(actual["updated_at"].replace("Z", "+00:00"))
+    if matches(actual, expected, public) and stamp.astimezone(timezone.utc).isoformat() == "2026-12-22T01:44:36.769000+00:00":
+        print("OK .github Town procedure production")
+        return True
+    print("::error::Check Town procedure production protection and bypass actors")
+    return False
+
+
 def policy(repo):
     config = CONFIG[repo]
     rules = [ruleset("Town branch integrity", BRANCHES, integrity())]
@@ -126,9 +145,7 @@ def policy(repo):
         for stage in BRANCHES[1:]:
             name = ("Tools" if repo == "tools" else "Town") + " verified " + stage
             if direct and stage == "production":
-                required = checks(["Alpha production checks"])
-                required["parameters"]["strict_required_status_checks_policy"] = True
-                rules.append(ruleset("Town verify production", [stage], [pull_request(), required]))
+                rules.append(ruleset("Town verify production", [stage], direct_rules()))
             else:
                 rules.append(ruleset("Town verify " + stage, [stage], [checks([name])]))
 
@@ -204,4 +221,6 @@ if __name__ == "__main__":
     if args.apply and not args.repo:
         parser.error("Apply one named repository at a time")
     results = [sync(r, args.apply, args.public) for r in ([args.repo] if args.repo else CONFIG)]
+    if not args.repo:
+        results.append(procedure_ok(args.public))
     sys.exit(0 if results and all(results) else 1)
