@@ -14,6 +14,7 @@
   "design-system": {
     "app_id": 6239623,
     "controller": "de9a58e1ca6af8cd133bae7e7b93266ae7aa205a",
+    "direct_alpha": true,
     "rulesets": {
       "Town branch integrity": [
         29628390,
@@ -25,11 +26,11 @@
       ],
       "Town release route": [
         29628393,
-        "2026-12-15T22:00:44.054000+00:00"
+        "2026-12-22T01:39:47.781000+00:00"
       ],
       "Town verify production": [
         29628396,
-        "2026-12-15T22:00:46.934000+00:00"
+        "2026-12-22T01:39:45.008000+00:00"
       ],
       "Town verify staging": [
         29628395,
@@ -144,6 +145,7 @@
   "woodblock": {
     "app_id": 6334601,
     "controller": "54969e13a02f390cc5e16dc2aa0df827e1bfd819",
+    "direct_alpha": true,
     "rulesets": {
       "Town branch integrity": [
         30163981,
@@ -155,11 +157,11 @@
       ],
       "Town release route": [
         30163985,
-        "2026-12-21T22:19:37.051000+00:00"
+        "2026-12-22T01:40:03.410000+00:00"
       ],
       "Town verify production": [
         30163989,
-        "2026-12-21T22:19:40.218000+00:00"
+        "2026-12-22T01:39:59.635000+00:00"
       ],
       "Town verify staging": [
         30163987,

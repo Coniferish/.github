@@ -11,7 +11,7 @@ revision=$(gh api "repos/$repo/commits/production" --jq .sha) &&
   gh api -H 'Accept: application/vnd.github.raw+json' "repos/$repo/contents/CI-CD-standard.md?ref=$revision"
 ```
 
-This documentation repository starts at Alpha. It serves the procedure directly from GitHub. Push updates to `development`. Automation checks the files and advances the same commit through `staging` and `production`. Obtain human approval for policy or level changes first.
+This documentation repository starts at Alpha. It serves the procedure directly from GitHub. Open a PR against current `production`. Require Alpha production checks, then verify the merged revision on GitHub. Obtain human approval for policy or level changes first.
 
 The [release branch rules](release/README.md) protect the seven project repositories. Development accepts normal pushes. Each project restricts writes to staging and production, and checks each promoted revision. The rules preserve the separate Alpha, Beta and GA paths in the standard.
 

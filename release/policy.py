@@ -120,7 +120,7 @@ def policy(repo):
         bypass = [dict(actor_id=config["app_id"], actor_type="Integration", bypass_mode="always")]
         route = pull_request() if repo == "tools" else {"type": "update"}
         direct = config.get("direct_alpha", False)
-        if direct and repo not in ("woodblock", "design-system"):
+        if direct and repo not in ("woodblock", "design-system", "lex", "macmillan", "pierkeeper"):
             raise ValueError("Review the release level and publisher before migration")
         rules.append(ruleset("Town release route", ["staging"] if direct else BRANCHES[1:], [route], bypass))
         for stage in BRANCHES[1:]:

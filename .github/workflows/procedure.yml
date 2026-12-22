@@ -1,24 +1,23 @@
-name: Publish CI/CD procedure
+name: Verify CI/CD procedure
 on:
+  pull_request:
+    branches: [production]
   push:
-    branches: [development]
-  workflow_dispatch:
+    branches: [production]
 permissions:
-  contents: write
-concurrency:
-  group: procedure
-  cancel-in-progress: false
+  contents: read
 jobs:
-  publish:
-    if: github.ref == 'refs/heads/development'
+  verify:
+    name: Alpha production checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Verify development
+          persist-credentials: false
+      - name: Verify procedure
         run: |
-          test "$(git ls-remote origin refs/heads/development | cut -f1)" = "$GITHUB_SHA"
+          git diff --check HEAD^ HEAD
           grep -Fxq '# Town of Provincetown CI/CD standard' CI-CD-standard.md
           grep -Fxq '## Verification and recovery' CI-CD-standard.md
           grep -Fq 'https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md' AGENTS.md
@@ -27,15 +26,3 @@ jobs:
           bash -n release/request.sh
           bash release/request_test.sh
           bash -n release/test-direct.sh
-      - name: Publish and verify staging
-        run: |
-          test "$(git ls-remote origin refs/heads/development | cut -f1)" = "$GITHUB_SHA"
-          git push origin "$GITHUB_SHA:refs/heads/staging" || echo "Checking the staging tip after a push error"
-          test "$(git ls-remote origin refs/heads/staging | cut -f1)" = "$GITHUB_SHA"
-      - name: Publish and verify production
-        run: |
-          for branch in development staging; do
-            test "$(git ls-remote origin refs/heads/$branch | cut -f1)" = "$GITHUB_SHA"
-          done
-          git push origin "$GITHUB_SHA:refs/heads/production" || echo "Checking the production tip after a push error"
-          test "$(git ls-remote origin refs/heads/production | cut -f1)" = "$GITHUB_SHA"
