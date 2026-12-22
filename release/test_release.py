@@ -104,6 +104,16 @@ class Rules(unittest.TestCase):
         self.assertTrue(check["strict_required_status_checks_policy"])
         self.assertEqual(check["required_status_checks"], [{"context":"Alpha production checks","integration_id":policy.ACTIONS}])
 
+    def test_procedure_gate(self):
+        rule = policy.ruleset("Town procedure production", ["production"], policy.integrity() + policy.direct_rules())
+        rule["updated_at"] = "2026-12-21T20:44:36.769-05:00"
+        with patch.object(policy, "api", return_value=rule), patch("builtins.print"):
+            self.assertTrue(policy.procedure_ok())
+            del rule["bypass_actors"]
+            self.assertTrue(policy.procedure_ok(public=True))
+            rule["updated_at"] = "2026-12-22T01:45:00Z"
+            self.assertFalse(policy.procedure_ok(public=True))
+
     def test_direct_alpha(self):
         for repo in ("woodblock", "design-system", "lex", "macmillan", "pierkeeper"):
             with patch.dict(policy.CONFIG[repo], direct_alpha=True):
