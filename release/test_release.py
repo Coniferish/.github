@@ -80,6 +80,17 @@ class Rules(unittest.TestCase):
             if name == "data-catalog":
                 self.assertFalse(any(r["bypass_actors"] for r in rules))
                 self.assertEqual(len(rules[1]["rules"][1]["parameters"]["required_status_checks"]), 5)
+            elif name in policy.HUMAN:
+                self.assertFalse(any(r["bypass_actors"] for r in rules))
+                route, staging, production = rules[-3:]
+                rule, = route["rules"]
+                self.assertEqual(route["conditions"]["ref_name"]["include"], ["refs/heads/staging", "refs/heads/production"])
+                self.assertEqual((rule["type"], rule["parameters"]["allowed_merge_methods"]), ("pull_request", ["merge"]))
+                for rule, target in ((staging, "staging"), (production, "production")):
+                    self.assertEqual(rule["conditions"]["ref_name"]["include"], ["refs/heads/" + target])
+                    required = rule["rules"][0]["parameters"]["required_status_checks"]
+                    self.assertEqual([c["context"] for c in required], ["Release checks", target + " promotion"])
+                    self.assertEqual({c["integration_id"] for c in required}, {15368})
             else:
                 route, staging, production = rules[-3:]
                 self.assertEqual(route["bypass_actors"], [
@@ -115,11 +126,12 @@ class Rules(unittest.TestCase):
             self.assertFalse(policy.procedure_ok(public=True))
 
     def test_direct_alpha(self):
-        for repo in ("woodblock", "design-system", "lex", "macmillan", "pierkeeper"):
+        for repo in ("woodblock", "design-system", "lex", "macmillan"):
             with patch.dict(policy.CONFIG[repo], direct_alpha=True):
                 self.assert_direct(repo)
-        with patch.dict(policy.CONFIG["tools"], direct_alpha=True), self.assertRaises(ValueError):
-            policy.policy("tools")
+        for repo in ("tools", "pierkeeper"):
+            with patch.dict(policy.CONFIG[repo], direct_alpha=True), self.assertRaises(ValueError):
+                policy.policy(repo)
 
     def test_bypass_change_detected(self):
         expected = policy.controller_rule()

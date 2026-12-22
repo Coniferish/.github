@@ -13,6 +13,8 @@ BRANCHES = ("development", "staging", "production")
 ACTIONS = 15368
 CONTROL = "Town release controller"
 CATALOG = "data-catalog"
+# People promote these through pull requests. The release app has no exception.
+HUMAN = ("pierkeeper",)
 CONFIG = json.loads((ROOT / "repositories.json").read_text())
 
 
@@ -93,13 +95,13 @@ def check_controller(repo, public):
     return True
 
 
-def pull_request():
+def pull_request(methods=("merge", "squash", "rebase")):
     return {"type": "pull_request", "parameters": {
         "dismiss_stale_reviews_on_push": False, "require_code_owner_review": False,
         "required_approving_review_count": 0, "require_last_push_approval": False,
         "dismissal_restriction": {"enabled": False, "allowed_actors": []},
         "require_extra_approval_for_unattributed_changes": False,
-        "required_review_thread_resolution": True, "allowed_merge_methods": ["merge", "squash", "rebase"]}}
+        "required_review_thread_resolution": True, "allowed_merge_methods": list(methods)}}
 
 
 def checks(names):
@@ -138,8 +140,11 @@ def policy(repo):
         # No exception for the app on integrity or required verification.
         bypass = [dict(actor_id=config["app_id"], actor_type="Integration", bypass_mode="always")]
         route = pull_request() if repo == "tools" else {"type": "update"}
+        if repo in HUMAN:
+            # Merge commits keep each source branch an ancestor of the next one.
+            bypass, route = [], pull_request(["merge"])
         direct = config.get("direct_alpha", False)
-        if direct and repo not in ("woodblock", "design-system", "lex", "macmillan", "pierkeeper"):
+        if direct and repo not in ("woodblock", "design-system", "lex", "macmillan"):
             raise ValueError("Review the release level and publisher before migration")
         rules.append(ruleset("Town release route", ["staging"] if direct else BRANCHES[1:], [route], bypass))
         for stage in BRANCHES[1:]:
@@ -147,7 +152,8 @@ def policy(repo):
             if direct and stage == "production":
                 rules.append(ruleset("Town verify production", [stage], direct_rules()))
             else:
-                rules.append(ruleset("Town verify " + stage, [stage], [checks([name])]))
+                names = ["Release checks", stage + " promotion"] if repo in HUMAN else [name]
+                rules.append(ruleset("Town verify " + stage, [stage], [checks(names)]))
 
     return rules
 
