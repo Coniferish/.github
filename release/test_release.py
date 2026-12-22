@@ -105,7 +105,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(check["required_status_checks"], [{"context":"Alpha production checks","integration_id":policy.ACTIONS}])
 
     def test_direct_alpha(self):
-        for repo in ("woodblock", "design-system"):
+        for repo in ("woodblock", "design-system", "lex", "macmillan", "pierkeeper"):
             with patch.dict(policy.CONFIG[repo], direct_alpha=True):
                 self.assert_direct(repo)
         with patch.dict(policy.CONFIG["tools"], direct_alpha=True), self.assertRaises(ValueError):
