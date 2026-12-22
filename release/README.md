@@ -5,8 +5,9 @@ Read the [release standard](../CI-CD-standard.md) first. GitHub Free enforces re
 | Scope | GitHub enforcement |
 | --- | --- |
 | All seven projects | Block deletion and force pushes on development, staging and production. Ordinary development pushes remain open. |
-| WoodBlock, Design System, PierKeeper, Lex and MacMillan | Require an up-to-date production PR with Alpha production checks and resolved conversations. The controller still protects staging. |
+| WoodBlock, Design System, Lex and MacMillan | Require an up-to-date production PR with Alpha production checks and resolved conversations. The controller still protects staging. |
 | Shared procedure | Require the same production PR checks. The audit checks its rule separately. |
+| PierKeeper | Require a PR merged with a merge commit, the full CI suite and a promotion check for staging and production. People open and merge these PRs. No app exception. |
 | Tools | Require a PR and the corresponding branch check. The app can bypass the PR for scoped Alpha promotions only. It cannot bypass checks. |
 | Data Catalog | Require a PR, resolved discussions and the five Catalog checks for staging and production. Routine changes require zero approving reviews. |
 
@@ -55,4 +56,4 @@ For a Pages rollout, verify the site revision and the publication marker togethe
 
 ## Recovery
 
-Follow [Verification and recovery](../CI-CD-standard.md#verification-and-recovery) under the matching hold. A fresh authorized run may finish recording the verified live candidate using the existing branch checks. Never revive an expired controller request. Pages can restore the prior verified archive before the production branch changes if the current release is unhealthy. For PierKeeper and MacMillan, an eligible recovery commit must descend directly from the failed release. The controller checks its tree against the prior source recorded during promotion. PierKeeper also requires rollback mode. Never overwrite newer work. After recovery, review the incident, verify the live revision and remove only the matching hold using a lease. Reconcile recovered commits before the next push.
+Follow [Verification and recovery](../CI-CD-standard.md#verification-and-recovery) under the matching hold. A fresh authorized run may finish recording the verified live candidate using the existing branch checks. Never revive an expired controller request. Pages can restore the prior verified archive before the production branch changes if the current release is unhealthy. For MacMillan, an eligible recovery commit must descend directly from the failed release. The controller checks its tree against the prior source recorded during promotion. People recover PierKeeper with its own [procedure](https://github.com/Town-of-Provincetown/pierkeeper/blob/production/docs/process/rollback.md). Its locked controller branch remains but cannot advance a release. Never overwrite newer work. After recovery, review the incident, verify the live revision and remove only the matching hold using a lease. Reconcile recovered commits before the next push.
