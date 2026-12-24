@@ -4,7 +4,7 @@ Read the [release standard](../CI-CD-standard.md) first. GitHub Free enforces re
 
 | Scope | GitHub enforcement |
 | --- | --- |
-| All seven projects | Block deletion and force pushes on development, staging and production. Ordinary development pushes remain open. |
+| All seven projects | Block deletion and force pushes on development, staging and production. These rules leave ordinary development pushes open. PierKeeper sets its own rule for development in its release procedure. |
 | WoodBlock, Design System, Lex and MacMillan | Require an up-to-date production PR with Alpha production checks and resolved conversations. The controller still protects staging. |
 | Shared procedure | Require the same production PR checks. The audit checks its rule separately. |
 | PierKeeper | Require a PR merged with a merge commit, the full CI suite and a promotion check for staging and production. People open and merge these PRs. No app exception. |
