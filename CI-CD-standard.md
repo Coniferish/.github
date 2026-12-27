@@ -55,6 +55,7 @@ Move to Beta when public use starts and GA before people rely on the service, in
 | Tools · Public Code | Alpha | Static pilot directory and redirect in `public-code/`. The linked services remain independently available |
 | Tools · Harbormaster Forecast | Alpha | Forecast pilot in `harbormaster-forecast/` and its `wind-and-tide/` redirect |
 | Tools · Weather Station | Alpha | Read-only display of the harbor weather station in `weather-station/`. The Data Catalog keeps the readings |
+| Tools · Agents | Alpha | Read-only page in `agents/` on connecting an AI assistant to the Data Catalog. The server runs independently |
 | Tools · Water Level | GA | Operational readings in `water-level/` |
 | .github | Alpha | Shared procedure and automated documentation checks |
 
@@ -64,7 +65,7 @@ Move to Beta when public use starts and GA before people rely on the service, in
 
 This route applies to WoodBlock, Design System, Lex, MacMillan and the shared procedure. PierKeeper has its own route below. For migration, verify the production PR checks before replacing a controller-only production rule. Leave staging locked. Development and staging can support testing independently. Use the existing route until the replacement publisher and checks are installed. For Railway verify the exact deployment and live health. Keep demo administrator access confined to development. Stop on a release hold and recover through a checked PR when a branch change is needed.
 
-**Mixed Tools repository.** A production PR from current production may take the direct route only when every change is inside `bid-manager/`, `bigboard/`, `lex-lean/`, `public-code/`, `harbormaster-forecast/`, `wind-and-tide/` or `weather-station/`. Check both sides of renames. Exclude shared files, special file modes, protected tools and release infrastructure. Require the existing Tools production check, build the Alpha applications and preserve each environment’s protected content. Continue using scoped promotion and maintenance for all other changes.
+**Mixed Tools repository.** A production PR from current production may take the direct route only when every change is inside `bid-manager/`, `bigboard/`, `lex-lean/`, `public-code/`, `harbormaster-forecast/`, `wind-and-tide/`, `weather-station/` or `agents/`. Check both sides of renames. Exclude shared files, special file modes, protected tools and release infrastructure. Require the existing Tools production check, build the Alpha applications and preserve each environment’s protected content. Continue using scoped promotion and maintenance for all other changes.
 
 **Alpha during migration.** Push completed changes to `development` only. Automation verifies each environment before advancing. No promotion PR or manual deployment is needed. On failure, follow Verification and recovery. Stop on a stale candidate or divergent target. Run advisory tests separately. Build once and reuse the artifact. Where environment settings must be compiled in, rebuild the same verified commit in each environment. Keep demo administrator access confined to development.
 
