@@ -1,6 +1,6 @@
 # Town of Provincetown CI/CD standard
 
-Updated December 22, 2026. The [production copy](https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md) is the Town's release procedure. Keep repository-specific commands in each project's runbook.
+Updated December 27, 2026. The [production copy](https://github.com/Town-of-Provincetown/.github/blob/production/CI-CD-standard.md) is the Town's release procedure. Keep repository-specific commands in each project's runbook.
 
 ## Before making a change
 
@@ -54,6 +54,8 @@ Move to Beta when public use starts and GA before people rely on the service, in
 | Woodblock | Alpha | Read-only pilot directory and initiative homepage. Linked tools operate independently |
 | Tools · Public Code | Alpha | Static pilot directory and redirect in `public-code/`. The linked services remain independently available |
 | Tools · Harbormaster Forecast | Alpha | Forecast pilot in `harbormaster-forecast/` and its `wind-and-tide/` redirect |
+| Tools · Weather Station | Alpha | Read-only display of the harbor weather station in `weather-station/`. The Data Catalog keeps the readings |
+| Tools · Agents | Alpha | Read-only page in `agents/` on connecting an AI assistant to the Data Catalog. The server runs independently |
 | Tools · Water Level | GA | Operational readings in `water-level/` |
 | .github | Alpha | Shared procedure and automated documentation checks |
 
@@ -63,7 +65,7 @@ Move to Beta when public use starts and GA before people rely on the service, in
 
 This route applies to WoodBlock, Design System, Lex, MacMillan and the shared procedure. PierKeeper has its own route below. For migration, verify the production PR checks before replacing a controller-only production rule. Leave staging locked. Development and staging can support testing independently. Use the existing route until the replacement publisher and checks are installed. For Railway verify the exact deployment and live health. Keep demo administrator access confined to development. Stop on a release hold and recover through a checked PR when a branch change is needed.
 
-**Mixed Tools repository.** A production PR from current production may take the direct route only when every change is inside `bid-manager/`, `bigboard/`, `lex-lean/`, `public-code/`, `harbormaster-forecast/` or `wind-and-tide/`. Check both sides of renames. Exclude shared files, special file modes, protected tools and release infrastructure. Require the existing Tools production check, build the Alpha applications and preserve each environment’s protected content. Continue using scoped promotion and maintenance for all other changes.
+**Mixed Tools repository.** A production PR from current production may take the direct route only when every change is inside `bid-manager/`, `bigboard/`, `lex-lean/`, `public-code/`, `harbormaster-forecast/`, `wind-and-tide/`, `weather-station/` or `agents/`. Check both sides of renames. Exclude shared files, special file modes, protected tools and release infrastructure. Require the existing Tools production check, build the Alpha applications and preserve each environment’s protected content. Continue using scoped promotion and maintenance for all other changes.
 
 **Alpha during migration.** Push completed changes to `development` only. Automation verifies each environment before advancing. No promotion PR or manual deployment is needed. On failure, follow Verification and recovery. Stop on a stale candidate or divergent target. Run advisory tests separately. Build once and reuse the artifact. Where environment settings must be compiled in, rebuild the same verified commit in each environment. Keep demo administrator access confined to development.
 
@@ -78,6 +80,17 @@ This route applies to WoodBlock, Design System, Lex, MacMillan and the shared pr
 **Tools.** Classify each tool separately. Promote only the approved paths. Preserve the portal and all other tools at their approved versions. Use the [Tools release commands](https://github.com/Town-of-Provincetown/tools/blob/production/README.md) for separate Beta and GA staging and production PRs. An operator opens the PRs. Actions may neither open nor approve them. Water Level requires human review in `water-level-production` for the tested staging revision and PR. A changed source, target or head requires fresh checks and review. Cancel stale runs.
 
 Use the Tools maintenance PR procedure only for release infrastructure and release instructions. Start from current production, keep application files out, pass the scope, recovery and review checks, and wait for pending releases to finish. Never use maintenance to publish a tool.
+
+## Release notes
+
+Every production PR for a tool listed in WoodBlock carries its own public note. This includes promotion PRs and every release level. Put each line at the start of a line in the PR body, using the tool ID in [tools.json](https://github.com/Town-of-Provincetown/woodblock/blob/production/tools.json).
+
+```text
+Release note (water-level): Compare observed water levels with the forecast made a day earlier.
+No public impact: Only test coverage changed.
+```
+
+Write one plain sentence of 12 to 200 characters about what people can now do. WoodBlock publishes it under Recent updates within about an hour of a verified release, without another review. Review the sentence with the PR. If a merged PR has no line, add one to its description. In WoodBlock itself, append to `updates.json` instead.
 
 ## Verification and recovery
 
