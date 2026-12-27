@@ -80,6 +80,17 @@ This route applies to WoodBlock, Design System, Lex, MacMillan and the shared pr
 
 Use the Tools maintenance PR procedure only for release infrastructure and release instructions. Start from current production, keep application files out, pass the scope, recovery and review checks, and wait for pending releases to finish. Never use maintenance to publish a tool.
 
+## Release notes
+
+Every production PR for a tool listed in WoodBlock carries its own public note. This includes promotion PRs and every release level. Put each line at the start of a line in the PR body, using the tool ID in [tools.json](https://github.com/Town-of-Provincetown/woodblock/blob/production/tools.json).
+
+```text
+Release note (water-level): Compare observed water levels with the forecast made a day earlier.
+No public impact: Only test coverage changed.
+```
+
+Write one plain sentence of 12 to 200 characters about what people can now do. WoodBlock publishes it under Recent updates within about an hour of a verified release, without another review. Review the sentence with the PR. If a merged PR has no line, add one to its description. In WoodBlock itself, append to `updates.json` instead.
+
 ## Verification and recovery
 
 Verify the live revision and response after deployment. For Beta and GA, smoke-test a key production task. Record each environment’s result and revision. Allow bounded retries for delayed jobs and inconsistent cache responses. A timeout alone does not prove the software failed.
